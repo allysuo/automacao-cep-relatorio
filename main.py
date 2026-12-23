@@ -3,21 +3,13 @@ import json
 from pathlib import Path
 import requests
 
-'''
-Valida o CEP obtido, "cola" os dígitos(números) e, se seu tamanho for diferente de 8, retorna False e o CEP atualizado (colado para número e vazio para não-números)
-'''
 def limpar_e_validar(cep: str) -> tuple[bool, str]:
     cep_limpo = "".join(caractere for caractere in cep if caractere.isdigit())
     if len(cep_limpo) != 8:
         return False, cep_limpo
     return True, cep_limpo
+    
 
-'''
-Define a url da API que será utilizada e coloca a variável "cep_limpo", pois ela que será analisada.
-Abre o try para capturar erros sem derrubar o programa inteiro, faz uma requisição com limite de 10s para a API responder. Se o servidor dervolver um erro HTTP, dispara uma exceção automaticamente.
-Converte o corpo JSON retornado pelo ViaCEP em um dicionário python.
-Trata as exceções de CEPs inexistentes e mostra o erro, se houver.
-'''
 def consultar_ViaCEP(cep_limpo: str) -> dict | None:
     url = f"https://viacep.com.br/ws/{cep_limpo}/json/"
 
@@ -48,6 +40,7 @@ def salvar_json(registros: list[dict], caminho: Path) -> None:
         json.dumps(registros, ensure_ascii=False, indent=2), encoding="utf8"
     )
 
+
 def salvar_csv(registros: list[dict], caminho: Path) -> None:
     caminho.parent.mkdir(parents=True, exist_ok=True)
     campos = [
@@ -65,6 +58,7 @@ def salvar_csv(registros: list[dict], caminho: Path) -> None:
         escritor = csv.DictWriter(arquivo, fieldnames=campos, delimiter=";")
         escritor.writeheader()
         escritor.writerows(registros)
+  
         
 def main() -> None:
     entrada_path = Path("ceps.txt")
